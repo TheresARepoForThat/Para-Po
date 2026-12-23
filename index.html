@@ -3,101 +3,67 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Philippines Maps</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>Para Po!</title>
+    <meta name="description" content="Type where you're going. Find out which jeepney, bus or train to ride. Free, for everyone in the Philippines." />
+    <meta name="theme-color" content="#d9201f" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Allura&family=Bebas+Neue&family=Doto:wght@100..900&family=Josefin+Sans:ital,wght@0,100..700;1,100..700&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Quicksand:wght@300..700&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-      crossorigin=""
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="style.css" />
   </head>
-  <body class="flex-column">
-    <nav>
-      <ul>
-        <li>
-          <a
-            href="#"
-            title="Make an account and submit a route!"
-            class="create-account-btn"
-            >CREATE ACCOUNT</a
-          >
-        </li>
-        <li>
-          <a
-            href="https://github.com/TheresARepoForThat/Philippines-Maps/blob/main/README.md"
-            target="_blank"
-            title="Philippines Maps ReadMe"
-            >ABOUT</a
-          >
-        </li>
-        <li>
-          <a
-            href="https://github.com/TheresARepoForThat"
-            title="TheresARepoForThat on GitHub"
-            >CONTACT</a
-          >
-        </li>
-        <li>
-          <button class="main-btn" title="Submit a route to Philippines Maps!">
-            SUBMIT ROUTE
-          </button>
-        </li>
-      </ul>
-    </nav>
+  <body>
+    <!-- AI-WRITTEN (Claude): this page and everything it loads.
+         The idea and the first version were written by hand: see the "original" branch. -->
+    <div id="map-area">
+      <div id="map" aria-label="Map of routes"></div>
+      <canvas id="traffic" aria-hidden="true"></canvas>
+      <div id="ride-sign" role="status" hidden></div>
+      <div id="ride-buttons" hidden>
+        <button id="ride-faster" type="button">Faster</button>
+        <button id="ride-stop" type="button">Get off</button>
+      </div>
+    </div>
 
-    <section class="hero flex-column margin-top">
-      <h1>Welcome To Philippines Maps!</h1>
-      <p>
-        This website was born out of frustration of lack of a clear, centralized
-        Philippines public transportation system. It pulls the Leaflet
-        JavaScript API with added-in functionality to allow commuters to
-        contribute to a shared userbase of public transpo route data.
-      </p>
+    <div id="corner">
+      <button id="add-btn" type="button">Add a route</button>
+      <button id="about-btn" type="button">About</button>
+    </div>
 
-      <h2 class="margin-top">How It Works</h2>
-      <ol>
-        <li>
-          Create an account (to cut down on spam, and to make sure you're human
-          🤖)
-        </li>
-        <li>
-          Submit your own knowledge of <strong>jeepney</strong>,
-          <strong>trycicle</strong>, and <strong>bus</strong> routes local to
-          your area 🚌
-        </li>
-        <li>
-          Upvote and downvote other users' route submissions to help keep
-          Philippines Maps accurate ✅
-        </li>
-      </ol>
-      <p>
-        Philippines Maps will be free and open-sourced, forever and always.
-        <a
-          href="https://github.com/TheresARepoForThat/Philippines-Maps"
-          target="_blank"
-          >See the source code here.</a
-        >
-      </p>
+    <!-- Home screen: the front of a jeepney. Its signboards are the search. -->
+    <section id="jeep" aria-label="Plan a trip">
+      <div id="jeep-art"></div>
+      <h1>Para Po!</h1>
+      <button id="from-sign" class="board" type="button"></button>
+      <button id="to-sign" class="board" type="button"></button>
+      <button id="horn" type="button" aria-label="Honk the horn"></button>
+      <p id="plate">Loading</p>
     </section>
-    <h2 class="margin-top">Use The Map Below...</h2>
-    <div id="map" class="margin-top"></div>
-    <footer class="margin-top margin-bottom">
-      <a href="https://github.com/TheresARepoForThat" target="_blank"
-        >Made with love @ TheresARepoForThat</a
-      >
-    </footer>
-    <script
-      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-      crossorigin=""
-    ></script>
-    <script src="script.js"></script>
+
+    <!-- Every other screen. js/app.js fills it in. -->
+    <main id="panel" tabindex="-1" hidden></main>
+
+    <div id="toast" role="status"></div>
+
+    <dialog id="gone-dialog" aria-labelledby="gone-title">
+      <form id="gone-form" method="dialog">
+        <h2 id="gone-title">What changed?</h2>
+        <div id="gone-reasons"></div>
+        <label id="gone-other" hidden>
+          Tell other riders
+          <textarea id="gone-text" rows="3" maxlength="300"></textarea>
+        </label>
+        <div class="buttons">
+          <button id="gone-cancel" type="button">Cancel</button>
+          <button class="yellow" type="submit">Send</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="vendor/maplibre-gl.js"></script>
+    <script type="module" src="js/app.js"></script>
   </body>
 </html>
