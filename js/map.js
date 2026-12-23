@@ -184,12 +184,7 @@ export class TransitMap {
     this.map.fitBounds(box, { padding: this.padding(), maxZoom: maxZoom, pitch: 0, bearing: 0, duration: calm.matches ? 0 : 900 });
   }
   goTo(spot, zoom = 14.5) {
-    this.map.easeTo({ center: [spot[1], spot[0]], zoom: Math.max(zoom, this.map.getZoom()), padding: this.padding(), duration: calm.matches ? 0 : 800 });
-  }
-  distance(a, b) {
-    const p = this.map.project([a[1], a[0]]);
-    const q = this.map.project([b[1], b[0]]);
-    return Math.hypot(p.x - q.x, p.y - q.y);
+    this.fit([spot], Math.max(zoom, this.map.getZoom()));
   }
 
   /* ---------- The little jeepneys (decoration, not live tracking) ---------- */
