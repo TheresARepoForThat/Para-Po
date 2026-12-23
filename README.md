@@ -1,56 +1,42 @@
-# Philippines-Maps
+# Para Po!
 
-A browser-based application that allows users located in the Philippines to submit, upvote, and downvote local public transportation routes.
+**Type where you're going. Find out which jeepney, bus or train to ride.**
 
-Hello! Thank you for visiting the ReadMe of my project. I have decided to make this my first "real" programming project after a few years of on-and-off hobby programming, and observing among local Filipinos (and myself) a frustration with the lack of a centralized, government-backed public transportation information system. In a single sentence, the goal of this project is to build this app with the hope that Filipinos will then build the public transportation routes themselves, by submitting public transportation routes local to their region. This is the most ambitious project that I have ever personally taken on, and at the moment, it seems impossible to me. My goal with it is to eventually turn it into a full-scale web-based browser application, which allows users to do the following:
+Para Po! is a free commuting map for the Philippines. It works on any phone or computer, with no account and no ads. It currently covers Metro Manila and nearby towns.
 
-1. Create an account;
-2. Submit any knowledge they have of routes for the following vehicles:
-   2.a. Jeepneys,
-   2.b. Tricycles,
-   2.c. Busses (trains will be omitted, since trains have already had their routes sufficiently mapped out in Google Maps and elsewhere);
-3. Delete an account that they have created;
-4. Upvote on route(s) provided by other users by clicking an "Upvote" button next to their submission;
-5. Downvote on route(s) provided by other users by clicking a "Downvote" button next to their submission;
-6. See the following information in a consolidated section of the app:
-   6.a. Route information they have submitted;
-   6.b. Route submissions they have upvoted;
-   6.c. Route submissions they have downvoted;
-7. Retract a route submission, upvote, or downvote they have made in the past.
+- **Plan a trip.** It shows the sign to look for on the windshield, where to get on, and where to say "Para po!"
+- **Ride along.** Watch your trip from behind the jeepney before you take it, stop by stop.
+- **Tap any road** to see which routes pass there.
+- **Fix the map.** Mark a route as still running or gone, or draw one that's missing.
+- **Keep it on your phone.** Add it to your home screen and it opens like an app. Trips still work with no signal.
 
-The app will be geo-locked to users in the Philippines, as that is the sole location that this app is based around. It will be free and open sourced, forever and always. The core functionality of the app is as follows:
+## Please read: the routes are old
 
-1. Users can visit the application at any time by visiting the URL of the app in any modern browser, which will be hosted on GitHub Pages.
-2. If the geolocation of the user is not based in the Philippines, then an error will be thrown.
-3. If the user is based in the Philippines, then they can access the app, where they will be prompted to create a free account using their email address and a password.
-4. After creating an account, users can submit their own knowledge of local public transportation routes (for jeepneys, tricycles, or busses), and upvote or downvote other user's public transportation route submissions.
-5. JavaScript variables will keep a current running tally of the number of upvotes and downvotes on every route submission. A function will be used to add the total number of upvotes and downvotes, divide that number by the number of upvotes, and then multiply that number by 100 - this value will be the "Confidence Value" percentage of that route submission.
-6. The Confidence Value percentage will only show after 5 votes - otherwise, it will simply say "More votes needed - vote now".
-7. If a user upvotes a route submission, a popup alert will thank them for their contribution.
-8. If a user downvotes a route submission, a popup alert will ask them how the route can be improved, with the following radio buttons:
-   8.a. The route is not accurate.
-   8.b. The route is no longer in service.
-   8.c. The route is longer than what is specified.
-   8.d. The route is shorter than what is specified.
-   8.e. Other (here, they can add their own notes in a text field).
-9. Any information submitted for how a route can be improved after clicking the downvote button will be publicly displayed for that route submission, so that other users can see that that route may not be accurate.
+Most routes come from the last full list the government published, in 2015. Some have changed or stopped since then. The app says so wherever it matters, and travel times are rough guesses without traffic. Ask the driver before you ride.
 
-It will be made up of HTML, CSS, and JavaScript, since those are the only languages that I know. I will point out any parts of the code that were written with the use of AI by "commenting out" notes for that section in the code - otherwise, all the code will be hand-written by me.
+Votes and added routes are saved only on your own device for now. Sharing them with everyone is the next step.
 
-I will take inspiration from the amazing already-created "Sakay.PH" app, made by the developer "Implication". While that app is already excellent, it only supports Metro Manila, and it does not feature a user-based submission/upvote/downvote system.
+## Run it yourself
 
-I will likely face the following problems and roadblocks associated with this project:
+It's plain HTML, CSS and JavaScript, with nothing to install or build. From this folder, run `python3 -m http.server`, then open http://localhost:8000. Opening `index.html` directly won't work, because browsers block it from loading the route list.
 
-1. Getting Filipinos to find out about this app;
-2. Getting Filipinos to sign up for it with an email address (I may remove the need to create an account if this becomes apparent - the reasoning for making account-creation necessary before allowing users to submit, upvote, and downvote on route submissions is due to the following reasons):
-   2.a. Preventing spam and bots;
-   2.b. Ensuring that user submissions, upvotes and downvotes are legitimate and not made by mistake or in passing.
-3. Coding the app itself (since I am still just a hobbyist).
+| File | What it does |
+|---|---|
+| `js/app.js` | Screens and buttons |
+| `js/planner.js` | Works out which rides to take |
+| `js/map.js` | The map, the tiny jeepneys and the ride along |
+| `js/art.js` | The drawings |
+| `js/store.js` | Saves votes and added routes |
+| `tools/build-data.py` | Turns the 2015 government files into `data/routes.json` |
 
-I will re-name this repository & application from the lame & crappy "Philippines Maps" to something better at some point in the future - ChatGPT has already suggested the following flashier names:
+## How it was made
 
-1. RutaKo ("My Route" in Tagalog);
-2. SakayBayan (“People’s Transit” in Tagalog);
-3. LakbayPH (“Travel Philippines” in Tagalog).
+This started as a hand-written first project. That version is kept on the [`original` branch](https://github.com/TheresARepoForThat/Philippines-Maps/tree/original). Everything here was then rebuilt from a blank page by AI (Claude).
 
-Thank you so much for reading my ReadMe! If you'd like to learn more about this project, or get in contact with me personally, please contact me through my GitHub account, TheresARepoForThat. Thank you!
+## Credits and licences
+
+- The code is free to use under the [MIT licence](LICENSE).
+- Route data provided by the Department of Transportation and Communications (DOTC), from [sakayph/gtfs](https://github.com/sakayph/gtfs). It has [its own terms](data/ROUTES-LICENSE.md) and is not covered by the MIT licence. This project is not connected to or endorsed by the government.
+- Street map from [OpenFreeMap](https://openfreemap.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Backup coastline from [Natural Earth](https://www.naturalearthdata.com), public domain.
+- Map engine: [MapLibre GL JS](https://maplibre.org) ([licence](vendor/maplibre-LICENSE.txt)).
