@@ -143,6 +143,7 @@ async function loadRoutes() {
 
 // The best known name for a spot on the map
 function nameSpot(spot) {
+  // data.places starts with the best-known names, so the first match is the best one
   const known = data.places.find(([, lat, lon]) => metres(spot, [lat, lon]) < 250);
   if (known) return known[0];
   const [near] = planner.near(spot, 600);
