@@ -1,6 +1,7 @@
 /* AI-WRITTEN (Claude): this whole file.
    Change the colours here and the whole app follows. */
 :root {
+  color-scheme: only light;
   --red: #d9201f;
   --blue: #1746a8;
   --yellow: #ffc914;

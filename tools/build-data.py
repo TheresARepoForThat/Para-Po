@@ -82,15 +82,23 @@ for r in R:
         if best is None or score > best[0]: best = (score, p, q)
     if best and best[0] >= 2: r['a'], r['b'] = best[1], best[2]
     elif len(w) == 2: r['a'], r['b'] = w
-# Where is each named place? The spot where most of its routes end.
-ends = collections.defaultdict(list)
+# Where is each named place? The spot where most of its routes end. Every route
+# has two ends, so start with the best-known names: once Cubao is placed, the
+# other end of "Cubao - Silangan" must be Silangan.
+named = collections.defaultdict(list)
 for r in R:
-    for n in (r['a'], r['b']):
-        if n: ends[n] += [S[r['ids'][0]], S[r['ids'][-1]]]
+    for n, other in ((r['a'], r['b']), (r['b'], r['a'])):
+        if n: named[n].append((S[r['ids'][0]], S[r['ids'][-1]], other))
 place = {}
-for n, pts in ends.items():
+for n, trips in sorted(named.items(), key=lambda x: -len(x[1])):
+    pts = []
+    for s, e, other in trips:
+        if other in place and other != n:
+            spot = place[other][0]
+            pts.append(e if km(s, spot) < km(e, spot) else s)
+        else: pts += [s, e]
     best = max(pts, key=lambda p: sum(km(p, q) < 1.2 for q in pts))
-    place[n] = (best, sum(km(best, q) < 1.2 for q in pts), len(pts) // 2)
+    place[n] = (best, sum(km(best, q) < 1.2 for q in pts), len(trips))
 swapped = 0
 for r in R:
     if not r['b'] or r['kind'] == 'train': continue
