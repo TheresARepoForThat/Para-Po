@@ -183,7 +183,8 @@ fieldset button { flex: 1 1 90px; }
 
 .results { display: grid; gap: 8px; }
 .place { justify-content: flex-start; min-height: 52px; border: 0; border-bottom: 2px solid #e6e3dc; border-radius: 0; padding: 0 4px; text-align: left; font-size: 1.05rem; }
-.place .icon { color: var(--red); }
+.place .icon { flex: none; color: var(--red); }
+.place small { display: block; color: var(--grey); font-size: 0.9rem; font-weight: 400; }
 
 /* A signboard, like the one in a jeepney's windshield */
 .sign {
