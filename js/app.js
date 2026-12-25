@@ -1,6 +1,7 @@
 /* AI-WRITTEN (Claude): this whole file.
    The screens, the buttons, and what happens when they are tapped. */
 
+import { findAddress } from './address.js';
 import { icon, jeepFront } from './art.js';
 import { KIND_COLOR, TransitMap } from './map.js';
 import { metres, Planner } from './planner.js';
@@ -200,24 +201,57 @@ const top = (title, back) =>
 /* ---------- Screens ---------- */
 const SCREENS = {
   search({ which }) {
-    const input = el('input', { id: 'place', type: 'search', placeholder: which === 'to' ? 'Where are you going?' : 'Where are you now?', autocomplete: 'off', enterkeyhint: 'go', 'aria-label': which === 'to' ? 'Where are you going?' : 'Where are you now?' });
+    const input = el('input', { id: 'place', type: 'search', placeholder: 'Place, landmark or address', autocomplete: 'off', enterkeyhint: 'go', 'aria-label': which === 'to' ? 'Where are you going?' : 'Where are you now?' });
     const list = el('div', { class: 'results' });
     const pick = (place) => {
-      if (which === 'to') to = place;
-      else from = place;
-      nextStep();
+      // We only know the street or area, so let them point at the exact spot
+      if (place.rough) return show('pick', { which: which, near: place });
+      choose(which, place);
     };
+    const row = (place) => button([icon('pin'), el('span', {}, place.name, place.detail && el('small', {}, place.detail))], () => pick(place), { class: 'place' });
     const update = () => {
-      const found = findPlaces(input.value);
+      const typed = input.value.trim();
+      const found = findPlaces(typed);
       list.replaceChildren(
-        ...found.map((place) => button([icon('pin'), el('span', {}, place.name)], () => pick(place), { class: 'place' })),
-        ...(found.length ? [] : [el('p', {}, 'No match. Try a nearby landmark, mall or main road, or pick it on the map.')])
+        ...(found.length ? [] : [el('p', {}, 'No stop or landmark by that name. Search for it as an address instead.')]),
+        ...(typed.length > 3 ? [button([icon('search'), 'Search this address'], searchAddress, { class: found.length ? 'wide' : 'yellow wide' })] : []),
+        ...found.map(row)
       );
+    };
+    const searchAddress = async () => {
+      const typed = input.value.trim();
+      const stillHere = () => input.isConnected && input.value.trim() === typed;
+      input.blur(); // puts the phone's keyboard away, so the results show
+      list.replaceChildren(el('p', { role: 'status' }, 'Looking up that address\u2026'));
+      try {
+        const { number, exact, found } = await findAddress(typed);
+        if (!stillHere()) return;
+        list.replaceChildren(
+          el(
+            'p',
+            { role: 'status' },
+            !found.length
+              ? 'We couldn\u2019t find that address around Metro Manila. Check the spelling, try just the street and city, or pick it on the map.'
+              : number && !exact
+                ? `Number ${number} isn\u2019t on the map yet. Choose the right street, then point to the spot.`
+                : 'Choose the right one.'
+          ),
+          ...found.map(row)
+        );
+      } catch {
+        if (!stillHere()) return;
+        list.replaceChildren(
+          el('p', { role: 'status' }, 'Address search isn\u2019t answering. It needs internet. Try again, or pick the spot on the map.'),
+          button('Try again', searchAddress, { class: 'yellow wide' })
+        );
+      }
     };
     input.addEventListener('input', update);
     input.addEventListener('keydown', (event) => {
       const [first] = findPlaces(input.value);
-      if (event.key === 'Enter' && input.value.trim() && first) pick(first);
+      if (event.key !== 'Enter') return;
+      if (input.value.trim() && first) pick(first);
+      else if (input.value.trim().length > 3) searchAddress();
     });
     update();
     return [
@@ -229,8 +263,16 @@ const SCREENS = {
     ];
   },
 
-  pick({ which }) {
-    return [top(which === 'to' ? 'Tap where you\u2019re going' : 'Tap where you are', () => show('search', { which: which })), el('p', {}, 'Drag the map to move around. Tap once to choose the spot.')];
+  pick({ which, near }) {
+    const back = () => show('search', { which: which });
+    if (near) {
+      return [
+        top(near.name, back),
+        el('p', {}, 'We found the street or area, but not the exact spot. Tap the right spot on the map, or use the pin if it\u2019s close enough.'),
+        button('Use the pin', () => choose(which, near), { class: 'yellow wide' }),
+      ];
+    }
+    return [top(which === 'to' ? 'Tap where you\u2019re going' : 'Tap where you are', back), el('p', {}, 'Drag the map to move around. Tap once to choose the spot.')];
   },
 
   trips() {
@@ -414,6 +456,7 @@ const SCREENS = {
       el('h3', {}, 'Can I trust the routes?'),
       el('p', {}, 'Treat them like directions from someone who moved away in 2015. Most of this comes from the last full list the government published, and some routes have changed since. When you ride one, tap Still runs or Gone or changed.'),
       el('p', {}, 'For now, your votes and the routes you add stay on this device. Sharing them with everyone comes next.'),
+      el('p', {}, 'When you tap Search this address, what you typed goes to Photon, a free address search run by komoot. Nothing else you type leaves your device.'),
       el('p', {}, 'The tiny vehicles on the map are decoration, not live tracking.'),
       installHelp(),
       mine.length > 0 && el('h3', {}, 'Routes you added'),
@@ -566,6 +609,9 @@ function drawMap(move) {
   } else if (view.name === 'here') {
     transit.addMarker(view.spot, pin('spot', ''));
     if (move) transit.goTo(view.spot);
+  } else if (view.name === 'pick' && view.near) {
+    transit.addMarker(view.near.spot, pin('end', view.near.name), { anchor: 'bottom' });
+    if (move) transit.goTo(view.near.spot, 16);
   } else if (view.name === 'draw') {
     draft.points.forEach((point, i) => {
       const marker = transit.addMarker(point, pin('start', ''), { draggable: true });
@@ -583,6 +629,12 @@ function drawMap(move) {
 const tidy = (number) => Math.round(number * 1e5) / 1e5; // about 1 metre
 
 /* ---------- Planning ---------- */
+function choose(which, place) {
+  if (which === 'to') to = place;
+  else from = place;
+  nextStep();
+}
+
 function nextStep() {
   if (!to) return show('search', { which: 'to' });
   if (!from) return show('search', { which: 'from' });
@@ -703,10 +755,9 @@ function onTap(spot) {
     draft.points.push(spot.map(tidy));
     draftChanged();
   } else if (view.name === 'pick') {
-    const place = { name: nameSpot(spot), spot: spot };
-    if (view.which === 'to') to = place;
-    else from = place;
-    nextStep();
+    // Keep the address they typed, unless they tapped somewhere else entirely
+    const { near } = view;
+    choose(view.which, { name: near && metres(near.spot, spot) < 3000 ? near.name : nameSpot(spot), spot: spot });
   } else if (view.name !== 'name') {
     // A fingertip covers about 24 pixels. How far is that on the ground?
     const edge = transit.map.unproject(transit.map.project([spot[1], spot[0]]).add(new maplibregl.Point(24, 0)));

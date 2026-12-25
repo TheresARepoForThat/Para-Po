@@ -5,6 +5,7 @@
 Para-Po! is a free commuting map for the Philippines. It works on any phone or computer, with no account and no ads. It currently covers Metro Manila and nearby towns.
 
 - **Plan a trip.** It shows the sign to look for on the windshield, where to get on, and where to say "Para po!"
+- **Use any address.** Type a stop, a landmark or a full address. If the house number isn't on the map yet, you point to the spot on the street.
 - **Ride along.** Watch your trip from behind the jeepney before you take it, stop by stop.
 - **Tap any road** to see which routes pass there.
 - **Fix the map.** Mark a route as still running or gone, or draw one that's missing.
@@ -23,6 +24,7 @@ It's plain HTML, CSS and JavaScript, with nothing to install or build. From this
 | File | What it does |
 |---|---|
 | `js/app.js` | Screens and buttons |
+| `js/address.js` | Looks up exact addresses |
 | `js/planner.js` | Works out which rides to take |
 | `js/map.js` | The map, the tiny jeepneys and the ride along |
 | `js/art.js` | The drawings |
@@ -37,6 +39,7 @@ This started as a hand-written first project. That version is kept on the [`orig
 
 - The code is free to use under the [MIT licence](LICENSE).
 - Route data provided by the Department of Transportation and Communications (DOTC), from [sakayph/gtfs](https://github.com/sakayph/gtfs). It has [its own terms](data/ROUTES-LICENSE.md) and is not covered by the MIT licence. This project is not connected to or endorsed by the government.
+- Address search by [Photon](https://photon.komoot.io) from komoot. It only gets what you typed when you tap Search this address.
 - Street map from [OpenFreeMap](https://openfreemap.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - Backup coastline from [Natural Earth](https://www.naturalearthdata.com), public domain.
 - Map engine: [MapLibre GL JS](https://maplibre.org) ([licence](vendor/maplibre-LICENSE.txt)).
