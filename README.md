@@ -1,8 +1,8 @@
-# Para Po!
+# Para-Po!
 
 **Type where you're going. Find out which jeepney, bus or train to ride.**
 
-Para Po! is a free commuting map for the Philippines. It works on any phone or computer, with no account and no ads. It currently covers Metro Manila and nearby towns.
+Para-Po! is a free commuting map for the Philippines. It works on any phone or computer, with no account and no ads. It currently covers Metro Manila and nearby towns.
 
 - **Plan a trip.** It shows the sign to look for on the windshield, where to get on, and where to say "Para po!"
 - **Ride along.** Watch your trip from behind the jeepney before you take it, stop by stop.
@@ -31,7 +31,7 @@ It's plain HTML, CSS and JavaScript, with nothing to install or build. From this
 
 ## How it was made
 
-This started as a hand-written first project. That version is kept on the [`original` branch](https://github.com/TheresARepoForThat/Philippines-Maps/tree/original). Everything here was then rebuilt from a blank page by AI (Claude).
+This started as a hand-written first project. That version is kept on the [`original` branch](https://github.com/TheresARepoForThat/Para-Po/tree/original). Everything here was then rebuilt from a blank page by AI (Claude).
 
 ## Credits and licences
 

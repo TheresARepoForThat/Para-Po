@@ -410,7 +410,7 @@ const SCREENS = {
     const mine = routes.filter((route) => route.mine && !route.twin);
     return [
       top('About'),
-      el('p', {}, 'Type where you\u2019re going, and Para Po! tells you which sign to look for on the windshield. It\u2019s free, with no account and no ads.'),
+      el('p', {}, 'Type where you\u2019re going, and Para-Po! tells you which sign to look for on the windshield. It\u2019s free, with no account and no ads.'),
       el('h3', {}, 'Can I trust the routes?'),
       el('p', {}, 'Treat them like directions from someone who moved away in 2015. Most of this comes from the last full list the government published, and some routes have changed since. When you ride one, tap Still runs or Gone or changed.'),
       el('p', {}, 'For now, your votes and the routes you add stay on this device. Sharing them with everyone comes next.'),
@@ -419,8 +419,8 @@ const SCREENS = {
       mine.length > 0 && el('h3', {}, 'Routes you added'),
       mine.length > 0 && el('div', { class: 'results' }, mine.map(routeRow)),
       el('h3', {}, 'Credits'),
-      el('p', {}, 'Data provided by the Department of Transportation and Communications (2015). Para Po! is not connected to or endorsed by the government.'),
-      el('p', {}, el('a', { href: 'https://github.com/TheresARepoForThat/Philippines-Maps', target: '_blank', rel: 'noopener' }, 'Free and open source: see the code')),
+      el('p', {}, 'Data provided by the Department of Transportation and Communications (2015). Para-Po! is not connected to or endorsed by the government.'),
+      el('p', {}, el('a', { href: 'https://github.com/TheresARepoForThat/Para-Po', target: '_blank', rel: 'noopener' }, 'Free and open source: see the code')),
     ];
   },
 };

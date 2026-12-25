@@ -1,6 +1,6 @@
 {
-  "name": "Para Po!",
-  "short_name": "Para Po!",
+  "name": "Para-Po!",
+  "short_name": "Para-Po!",
   "description": "Which jeepney do I ride?",
   "start_url": "./",
   "display": "standalone",
